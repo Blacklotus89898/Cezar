@@ -15,7 +15,8 @@ debug, ASan+UBSan and TSan. Look only after you pass, or after a real fight:
 git diff main solutions -- modules/01-c-memory/ex03_ringbuf
 ```
 
-→ **Start here: [docs/SCHEDULE.md](docs/SCHEDULE.md)** (hour-by-hour weekend plan + the week after)
+→ **Start here: [docs/lessons/](docs/lessons/README.md)**. Learn each module's material (with warm-ups)
+**before** doing its exercises. Then follow [docs/SCHEDULE.md](docs/SCHEDULE.md).
 
 ## Setup (once)
 
