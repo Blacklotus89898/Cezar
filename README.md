@@ -51,5 +51,5 @@ it uses threads), and you can explain every line to an interviewer.
 | 03 | Concurrency | bounded MPMC queue · thread pool · lock-free SPSC ring · pthreads/C11 atomics | ready |
 | 04 | OS internals | virtual memory & page faults · fork/exec/pipes/shm · signals & scheduling | ready |
 | 05 | Networking | packet parsing & checksums · LPM routing table · L2 MAC learning · epoll server | in progress |
-| 06 | Debugging lab | gdb / valgrind / ASan / TSan on deliberately broken programs | pending |
+| 06 | Debugging lab | gdb / valgrind / ASan / TSan on deliberately broken programs | in progress |
 | 07 | Capstone | multi-threaded packet forwarding pipeline with telemetry | pending |
