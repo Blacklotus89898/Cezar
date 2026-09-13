@@ -59,6 +59,36 @@
       "problemMatcher": []
     },
     {
+      "label": "telemetryd: build + test (debug)",
+      "type": "shell",
+      "command": "cd projects/telemetryd && cmake --preset debug && cmake --build --preset debug -j && ctest --preset debug",
+      "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+    },
+    {
+      "label": "telemetryd: build + test (asan)",
+      "type": "shell",
+      "command": "cd projects/telemetryd && cmake --preset asan && cmake --build --preset asan -j && ctest --preset asan",
+      "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+    },
+    {
+      "label": "telemetryd: build + test (tsan)",
+      "type": "shell",
+      "command": "cd projects/telemetryd && cmake --preset tsan && cmake --build --preset tsan -j && ctest --preset tsan",
+      "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+    },
+    {
+      "label": "telemetryd: valgrind",
+      "type": "shell",
+      "command": "cd projects/telemetryd && cmake --preset debug && cmake --build --preset debug --target valgrind",
+      "problemMatcher": []
+    },
+    {
+      "label": "telemetryd: benchmark",
+      "type": "shell",
+      "command": "cd projects/telemetryd && bash scripts/bench.sh",
+      "problemMatcher": []
+    },
+    {
       "label": "scoreboard",
       "type": "shell",
       "command": "make test-all",

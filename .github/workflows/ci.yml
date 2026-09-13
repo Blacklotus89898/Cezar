@@ -43,3 +43,22 @@ jobs:
       - name: Integration tests (network namespaces need root)
         run: sudo env PATH="$PATH" make integration
         continue-on-error: ${{ github.ref_name != 'solutions' }}
+
+  telemetryd:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, asan, tsan]
+    defaults:
+      run:
+        working-directory: projects/telemetryd
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake
+      - name: Configure + build
+        run: cmake --preset ${{ matrix.preset }} && cmake --build --preset ${{ matrix.preset }} -j
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+        continue-on-error: ${{ github.ref_name != 'solutions' }}
