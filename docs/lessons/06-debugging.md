@@ -131,7 +131,7 @@ $2 = {{name = "eth0", '\000' <repeats 11 times>, mtu = 1500}, {name = "eth1", ..
 ```text
 (gdb) break set_mtu            ← stop whenever set_mtu is called   (also: break crash.c:14)
 (gdb) run
-Breakpoint 1, set_mtu (n="eth1", mtu=1500) at crash.c:12
+Breakpoint 1, set_mtu (n="eth1", mtu=1500) at crash.c:13
 (gdb) next                     ← execute this line, stepping OVER calls
 (gdb) step                     ← step INTO the call on this line
 (gdb) finish                   ← run until the current function returns (prints the return value)
