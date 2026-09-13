@@ -8,7 +8,7 @@ routing protocol, a multi-threaded dataplane, and a telemetry endpoint.
 Every environment feature this needs was **verified on this machine** (WSL2 Ubuntu 22.04 as root):
 network namespaces, veth pairs, TAP devices, `/sys/kernel/btf/vmlinux` (for XDP), and tcpdump.
 
-**Put it in its own GitHub repo.** It's the project you talk about in the interview:
+**The scaffold lives in [`projects/tinyrouter/`](../projects/tinyrouter/README.md)** (M0 done, M1 stubs + tests; reference on the `solutions` branch). It's the project you talk about in the interview:
 > *"I wrote a user-space IPv4 router in C/C++: AF_PACKET I/O, ARP, ICMP, longest-prefix-match
 > forwarding, an epoll control plane with a CLI, a distance-vector routing protocol between
 > instances, a multi-threaded dataplane with lock-free rings, and a pytest harness that builds
@@ -126,7 +126,7 @@ one long weekend, then a milestone or two per week.
 
 ## Suggested layout
 ```
-tinyrouter/
+projects/tinyrouter/
 ├── lab/topo.sh, lab/triangle.sh, lab/stress.sh
 ├── src/io/        af_packet.c           (raw socket I/O)
 ├── src/net/       eth.c arp.c ipv4.c icmp.c   (reuse your course parser/checksums)

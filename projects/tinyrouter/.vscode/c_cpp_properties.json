@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "name": "Linux (WSL)",
+      "includePath": ["${workspaceFolder}/src", "${workspaceFolder}/common"],
+      "defines": ["_GNU_SOURCE"],
+      "compilerPath": "/usr/bin/g++",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "linux-gcc-x64"
+    }
+  ],
+  "version": 4
+}

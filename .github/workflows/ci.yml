@@ -27,3 +27,19 @@ jobs:
         with:
           name: junit-${{ matrix.mode }}
           path: report-${{ matrix.mode }}.xml
+
+  tinyrouter:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: projects/tinyrouter
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential iproute2 iputils-ping python3-pytest
+      - name: Build + unit tests (ASan)
+        run: make MODE=asan && make MODE=asan unit
+        continue-on-error: ${{ github.ref_name != 'solutions' }}
+      - name: Integration tests (network namespaces need root)
+        run: sudo env PATH="$PATH" make integration
+        continue-on-error: ${{ github.ref_name != 'solutions' }}

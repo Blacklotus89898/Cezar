@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "unit tests", "type": "shell", "command": "make unit", "group": { "kind": "build", "isDefault": true }, "problemMatcher": "$gcc" },
+    { "label": "unit tests (ASan)", "type": "shell", "command": "make MODE=asan unit", "problemMatcher": "$gcc" },
+    { "label": "integration tests", "type": "shell", "command": "make integration", "problemMatcher": "$gcc" },
+    { "label": "build", "type": "shell", "command": "make", "problemMatcher": "$gcc" },
+    { "label": "lab up", "type": "shell", "command": "make lab-up", "problemMatcher": [] },
+    { "label": "lab down", "type": "shell", "command": "make lab-down", "problemMatcher": [] }
+  ]
+}
