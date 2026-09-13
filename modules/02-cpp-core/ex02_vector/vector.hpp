@@ -26,22 +26,107 @@ class Vector {
 public:
     Vector() noexcept = default;
 
-    // TODO: implement every member below. Start with reserve() + emplace_back(),
-    //       then the destructor, then copy/move. Run under MODE=asan.
-    explicit Vector(std::size_t n, const T &value = T()) { (void)n; (void)value; }
-    ~Vector() {}
-    Vector(const Vector &other) { (void)other; }
-    Vector(Vector &&other) noexcept { (void)other; }
-    Vector &operator=(Vector other) noexcept { (void)other; return *this; }
-    void swap(Vector &other) noexcept { (void)other; }
-    void reserve(std::size_t new_cap) { (void)new_cap; }
+    // TRAP: if a constructor body throws, the destructor does NOT run (the object
+    // never finished constructing) — the elements built so far would leak.
+    // Delegating to Vector() first makes the object "constructed" before the body
+    // runs, so a throw below DOES invoke ~Vector and cleans up.
+    explicit Vector(std::size_t n, const T &value = T()) : Vector()
+    {
+        reserve(n);
+        for (std::size_t i = 0; i < n; i++)
+            push_back(value);
+    }
+
+    ~Vector()
+    {
+        clear();
+        ::operator delete(data_);
+    }
+
+    Vector(const Vector &other) : Vector()
+    {
+        reserve(other.size_);
+        for (std::size_t i = 0; i < other.size_; i++)
+            push_back(other.data_[i]);
+    }
+
+    Vector(Vector &&other) noexcept
+        : data_(std::exchange(other.data_, nullptr)),
+          size_(std::exchange(other.size_, 0)),
+          cap_(std::exchange(other.cap_, 0)) {}
+
+    // Unified assignment: `other` is copy- or move-constructed by the caller,
+    // then we swap. Handles self-assignment and gives the strong guarantee.
+    Vector &operator=(Vector other) noexcept
+    {
+        swap(other);
+        return *this;
+    }
+
+    void swap(Vector &other) noexcept
+    {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(cap_, other.cap_);
+    }
+
+    void reserve(std::size_t new_cap)
+    {
+        if (new_cap <= cap_)
+            return;
+        T *fresh = static_cast<T *>(::operator new(new_cap * sizeof(T)));
+        std::size_t built = 0;
+        try {
+            for (; built < size_; built++)
+                ::new (static_cast<void *>(fresh + built)) T(std::move_if_noexcept(data_[built]));
+        } catch (...) {
+            for (std::size_t i = 0; i < built; i++)
+                fresh[i].~T();
+            ::operator delete(fresh);
+            throw; // old buffer untouched: strong guarantee
+        }
+        for (std::size_t i = 0; i < size_; i++)
+            data_[i].~T();
+        ::operator delete(data_);
+        data_ = fresh;
+        cap_ = new_cap;
+    }
+
     template <typename... Args>
-    T &emplace_back(Args &&...args) { throw std::logic_error("TODO emplace_back"); }
+    T &emplace_back(Args &&...args)
+    {
+        if (size_ == cap_) {
+            // Construct into a temporary first: args might alias an element
+            // of *this (v.push_back(v[0])) that reallocation would invalidate.
+            T tmp(std::forward<Args>(args)...);
+            reserve(cap_ ? cap_ * 2 : 1);
+            ::new (static_cast<void *>(data_ + size_)) T(std::move(tmp));
+        } else {
+            ::new (static_cast<void *>(data_ + size_)) T(std::forward<Args>(args)...);
+        }
+        return data_[size_++];
+    }
+
     void push_back(const T &v) { emplace_back(v); }
     void push_back(T &&v) { emplace_back(std::move(v)); }
-    void pop_back() {}
-    void clear() noexcept {}
-    T &at(std::size_t i) { throw std::out_of_range("TODO at"); }
+
+    void pop_back()
+    {
+        data_[--size_].~T();
+    }
+
+    void clear() noexcept
+    {
+        while (size_ > 0)
+            data_[--size_].~T(); // destroy in reverse order of construction
+    }
+
+    T &at(std::size_t i)
+    {
+        if (i >= size_)
+            throw std::out_of_range("Vector::at");
+        return data_[i];
+    }
 
     T &operator[](std::size_t i) noexcept { return data_[i]; }
     const T &operator[](std::size_t i) const noexcept { return data_[i]; }

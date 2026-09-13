@@ -29,7 +29,11 @@ class ThreadPool {
 public:
     explicit ThreadPool(std::size_t nthreads)
     {
-        (void)nthreads; // TODO: start the workers
+        if (nthreads == 0)
+            nthreads = 1;
+        workers_.reserve(nthreads);
+        for (std::size_t i = 0; i < nthreads; i++)
+            workers_.emplace_back([this] { worker_loop(); });
     }
 
     ~ThreadPool() { shutdown(); }
@@ -43,20 +47,57 @@ public:
     auto submit(F &&f, Args &&...args) -> std::future<std::invoke_result_t<F, Args...>>
     {
         using R = std::invoke_result_t<F, Args...>;
-        // TODO: wrap in a shared_ptr<packaged_task<R()>>, enqueue a lambda, notify.
-        (void)f;
-        throw std::runtime_error("TODO submit");
+        // Capture the callable and arguments by value (moved in), so move-only
+        // arguments work and nothing dangles once submit() returns.
+        auto task = std::make_shared<std::packaged_task<R()>>(
+            [fn = std::forward<F>(f), tup = std::make_tuple(std::forward<Args>(args)...)]() mutable {
+                return std::apply(std::move(fn), std::move(tup));
+            });
+        std::future<R> fut = task->get_future();
+        {
+            std::lock_guard<std::mutex> lk(mu_);
+            if (stop_)
+                throw std::runtime_error("submit on stopped ThreadPool");
+            tasks_.emplace([task] { (*task)(); });
+        }
+        cv_.notify_one();
+        return fut;
     }
 
     // Stop accepting work, finish everything queued, join workers. Idempotent.
     void shutdown()
     {
-        // TODO
+        {
+            std::lock_guard<std::mutex> lk(mu_);
+            if (stop_)
+                return;
+            stop_ = true;
+        }
+        cv_.notify_all();
+        for (auto &w : workers_) {
+            if (w.joinable())
+                w.join();
+        }
     }
 
     std::size_t size() const { return workers_.size(); }
 
 private:
+    void worker_loop()
+    {
+        for (;;) {
+            std::function<void()> job;
+            {
+                std::unique_lock<std::mutex> lk(mu_);
+                cv_.wait(lk, [this] { return stop_ || !tasks_.empty(); });
+                if (tasks_.empty())
+                    return; // stop_ && drained
+                job = std::move(tasks_.front());
+                tasks_.pop();
+            }
+            job(); // lock released: a task may call submit()
+        }
+    }
 
     std::vector<std::thread> workers_;
     std::queue<std::function<void()>> tasks_;

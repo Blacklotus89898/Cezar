@@ -31,39 +31,60 @@ public:
     // Blocks while full. Returns false (and drops nothing) if the queue is closed.
     bool push(T item)
     {
-        (void)item;
-        return false; // TODO
+        std::unique_lock<std::mutex> lk(mu_);
+        not_full_.wait(lk, [&] { return closed_ || q_.size() < cap_; });
+        if (closed_)
+            return false;
+        q_.push_back(std::move(item));
+        lk.unlock();
+        not_empty_.notify_one();
+        return true;
     }
 
     // Never blocks. Returns false if full or closed.
     bool try_push(T item)
     {
-        (void)item;
-        return false; // TODO
+        {
+            std::lock_guard<std::mutex> lk(mu_);
+            if (closed_ || q_.size() >= cap_)
+                return false;
+            q_.push_back(std::move(item));
+        }
+        not_empty_.notify_one();
+        return true;
     }
 
     // Blocks while empty. Returns nullopt only when closed AND drained.
     std::optional<T> pop()
     {
-        return std::nullopt; // TODO
+        std::unique_lock<std::mutex> lk(mu_);
+        not_empty_.wait(lk, [&] { return closed_ || !q_.empty(); });
+        return take_locked(lk);
     }
 
     std::optional<T> try_pop()
     {
-        return std::nullopt; // TODO
+        std::unique_lock<std::mutex> lk(mu_);
+        return take_locked(lk);
     }
 
     // Like pop() but gives up after `timeout`.
     template <typename Rep, typename Period>
     std::optional<T> pop_for(std::chrono::duration<Rep, Period> timeout)
     {
-        (void)timeout;
-        return std::nullopt; // TODO: wait_for with a predicate
+        std::unique_lock<std::mutex> lk(mu_);
+        not_empty_.wait_for(lk, timeout, [&] { return closed_ || !q_.empty(); });
+        return take_locked(lk);
     }
 
     void close()
     {
-        // TODO
+        {
+            std::lock_guard<std::mutex> lk(mu_);
+            closed_ = true;
+        }
+        not_full_.notify_all();
+        not_empty_.notify_all();
     }
 
     std::size_t size() const
@@ -73,6 +94,16 @@ public:
     }
 
 private:
+    std::optional<T> take_locked(std::unique_lock<std::mutex> &lk)
+    {
+        if (q_.empty())
+            return std::nullopt;
+        std::optional<T> out(std::move(q_.front()));
+        q_.pop_front();
+        lk.unlock();
+        not_full_.notify_one();
+        return out;
+    }
 
     mutable std::mutex mu_;
     std::condition_variable not_full_, not_empty_;

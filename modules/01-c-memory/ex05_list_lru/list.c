@@ -10,30 +10,44 @@ int list_empty(const struct list_head *head)
     return head->next == head;
 }
 
+/* Link `node` between two known-adjacent nodes. All inserts reduce to this. */
+static void list_insert_between(struct list_head *node, struct list_head *prev, struct list_head *next)
+{
+    node->prev = prev;
+    node->next = next;
+    prev->next = node;
+    next->prev = node;
+}
 
 void list_add(struct list_head *node, struct list_head *head)
 {
-    /* TODO: 4 pointer assignments. Draw it first. */
+    list_insert_between(node, head, head->next);
 }
 
 void list_add_tail(struct list_head *node, struct list_head *head)
 {
-    /* TODO */
+    list_insert_between(node, head->prev, head);
 }
 
 void list_del(struct list_head *node)
 {
-    /* TODO: unlink, then point node at itself */
+    node->prev->next = node->next;
+    node->next->prev = node->prev;
+    list_init(node);
 }
 
 void list_move(struct list_head *node, struct list_head *head)
 {
-    /* TODO */
+    list_del(node);
+    list_add(node, head);
 }
 
 size_t list_count(const struct list_head *head)
 {
-    return 0; /* TODO */
+    size_t n = 0;
+    for (const struct list_head *p = head->next; p != head; p = p->next)
+        n++;
+    return n;
 }
 
 /* ------------------------------ LRU cache ------------------------------ */
@@ -49,34 +63,88 @@ static size_t hash_u32(uint32_t k)
     return k;
 }
 
+static struct lru_entry *lru_find(struct lru_cache *c, uint32_t key)
+{
+    struct list_head *bucket = &c->buckets[hash_u32(key) & (c->nbuckets - 1)];
+    struct lru_entry *e;
+    list_for_each_entry(e, bucket, struct lru_entry, hash_link) {
+        if (e->key == key)
+            return e;
+    }
+    return NULL;
+}
 
 int lru_init(struct lru_cache *c, struct lru_entry *entries, size_t capacity,
              struct list_head *buckets, size_t nbuckets)
 {
-    (void)hash_u32;
-    /* TODO: validate, init lru/free/buckets, put every entry on `free` */
-    c->capacity = 0;
+    if (capacity == 0 || nbuckets == 0 || (nbuckets & (nbuckets - 1)))
+        return -1;
+    c->entries = entries;
+    c->buckets = buckets;
+    c->capacity = capacity;
+    c->nbuckets = nbuckets;
+    c->hits = c->misses = c->evictions = 0;
     list_init(&c->lru);
     list_init(&c->free);
-    return -1;
+    for (size_t i = 0; i < nbuckets; i++)
+        list_init(&buckets[i]);
+    for (size_t i = 0; i < capacity; i++) {
+        list_init(&entries[i].hash_link);
+        list_add_tail(&entries[i].lru_link, &c->free);
+    }
+    return 0;
 }
 
 int lru_get(struct lru_cache *c, uint32_t key, uint32_t *value)
 {
-    return 0; /* TODO */
+    struct lru_entry *e = lru_find(c, key);
+    if (!e) {
+        c->misses++;
+        return 0;
+    }
+    c->hits++;
+    list_move(&e->lru_link, &c->lru);
+    *value = e->value;
+    return 1;
 }
 
 int lru_put(struct lru_cache *c, uint32_t key, uint32_t value, uint32_t *evicted_key)
 {
-    return 0; /* TODO: update-in-place, else take from free, else evict lru tail */
+    struct lru_entry *e = lru_find(c, key);
+    int evicted = 0;
+    if (e) {
+        e->value = value;
+        list_move(&e->lru_link, &c->lru);
+        return 0;
+    }
+    if (!list_empty(&c->free)) {
+        e = list_entry(c->free.next, struct lru_entry, lru_link);
+    } else {
+        e = list_entry(c->lru.prev, struct lru_entry, lru_link); /* tail = LRU */
+        list_del(&e->hash_link);
+        if (evicted_key)
+            *evicted_key = e->key;
+        c->evictions++;
+        evicted = 1;
+    }
+    e->key = key;
+    e->value = value;
+    list_move(&e->lru_link, &c->lru);
+    list_add(&e->hash_link, &c->buckets[hash_u32(key) & (c->nbuckets - 1)]);
+    return evicted;
 }
 
 int lru_erase(struct lru_cache *c, uint32_t key)
 {
-    return 0; /* TODO */
+    struct lru_entry *e = lru_find(c, key);
+    if (!e)
+        return 0;
+    list_del(&e->hash_link);
+    list_move(&e->lru_link, &c->free);
+    return 1;
 }
 
 size_t lru_size(const struct lru_cache *c)
 {
-    return 0; /* TODO (O(n) is fine here) */
+    return c->capacity - list_count(&c->free);
 }

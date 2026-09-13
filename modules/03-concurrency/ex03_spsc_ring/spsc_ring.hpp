@@ -46,27 +46,42 @@ public:
     // Producer thread only.
     bool try_push(const T &v)
     {
-        (void)v;
-        return false; // TODO
+        const std::size_t head = head_.load(std::memory_order_relaxed);
+        const std::size_t tail = tail_.load(std::memory_order_acquire);
+        if (head - tail == N)
+            return false; // full
+        slots_[head & mask_] = v;
+        head_.store(head + 1, std::memory_order_release); // publish after writing
+        return true;
     }
 
     bool try_push(T &&v)
     {
-        (void)v;
-        return false; // TODO
+        const std::size_t head = head_.load(std::memory_order_relaxed);
+        const std::size_t tail = tail_.load(std::memory_order_acquire);
+        if (head - tail == N)
+            return false;
+        slots_[head & mask_] = std::move(v);
+        head_.store(head + 1, std::memory_order_release);
+        return true;
     }
 
     // Consumer thread only.
     bool try_pop(T &out)
     {
-        (void)out;
-        return false; // TODO
+        const std::size_t tail = tail_.load(std::memory_order_relaxed);
+        const std::size_t head = head_.load(std::memory_order_acquire);
+        if (head == tail)
+            return false; // empty
+        out = std::move(slots_[tail & mask_]);
+        tail_.store(tail + 1, std::memory_order_release);
+        return true;
     }
 
     // Approximate when called concurrently; exact when quiescent.
     std::size_t size_approx() const
     {
-        return 0; // TODO
+        return head_.load(std::memory_order_acquire) - tail_.load(std::memory_order_acquire);
     }
 
     static constexpr std::size_t capacity() { return N; }

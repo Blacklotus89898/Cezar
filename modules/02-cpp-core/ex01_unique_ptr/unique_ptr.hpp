@@ -30,16 +30,48 @@ public:
     explicit UniquePtr(T *p) noexcept : ptr_(p) {}
     UniquePtr(T *p, Deleter d) noexcept : ptr_(p), del_(std::move(d)) {}
 
-    // TODO: destructor, deleted copy ctor/assign, noexcept move ctor/assign,
-    //       get, operator*, operator->, explicit operator bool, release, reset, swap.
-    ~UniquePtr() {}
-    T *get() const noexcept { return nullptr; }
+    ~UniquePtr() { reset(); }
+
+    UniquePtr(const UniquePtr &) = delete;
+    UniquePtr &operator=(const UniquePtr &) = delete;
+
+    UniquePtr(UniquePtr &&other) noexcept
+        : ptr_(other.release()), del_(std::move(other.del_)) {}
+
+    UniquePtr &operator=(UniquePtr &&other) noexcept
+    {
+        if (this != &other) {
+            reset(other.release());
+            del_ = std::move(other.del_);
+        }
+        return *this;
+    }
+
+    T *get() const noexcept { return ptr_; }
     T &operator*() const noexcept { return *ptr_; }
     T *operator->() const noexcept { return ptr_; }
-    explicit operator bool() const noexcept { return false; }
-    T *release() noexcept { return nullptr; }
-    void reset(T *p = nullptr) noexcept { (void)p; }
-    void swap(UniquePtr &other) noexcept { (void)other; }
+    explicit operator bool() const noexcept { return ptr_ != nullptr; }
+
+    T *release() noexcept
+    {
+        T *p = ptr_;
+        ptr_ = nullptr;
+        return p;
+    }
+
+    void reset(T *p = nullptr) noexcept
+    {
+        T *old = ptr_;
+        ptr_ = p; // assign first: the deleter may observe *this
+        if (old)
+            del_(old);
+    }
+
+    void swap(UniquePtr &other) noexcept
+    {
+        std::swap(ptr_, other.ptr_);
+        std::swap(del_, other.del_);
+    }
 
     Deleter &get_deleter() noexcept { return del_; }
 
@@ -53,5 +85,5 @@ private:
 template <typename T, typename... Args>
 UniquePtr<T> make_unique_ptr(Args &&...args)
 {
-    return UniquePtr<T>(); // TODO: new T(std::forward<Args>(args)...)
+    return UniquePtr<T>(new T(std::forward<Args>(args)...));
 }

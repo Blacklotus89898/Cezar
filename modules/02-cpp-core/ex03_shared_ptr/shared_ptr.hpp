@@ -55,17 +55,27 @@ public:
         }
     }
 
-    // TODO: destructor, copy ctor, move ctor, assignment, reset, swap, get, use_count.
-    //       Remember: whoever takes `strong` from 1 to 0 deletes the object,
-    //       then gives up the collective weak reference.
-    ~SharedPtr() {}
-    SharedPtr(const SharedPtr &o) noexcept { (void)o; }
-    SharedPtr(SharedPtr &&o) noexcept { (void)o; }
-    SharedPtr &operator=(SharedPtr o) noexcept { (void)o; return *this; }
-    void reset() noexcept {}
-    void swap(SharedPtr &o) noexcept { (void)o; }
-    T *get() const noexcept { return nullptr; }
-    long use_count() const noexcept { return 0; }
+    ~SharedPtr() { release(); }
+
+    SharedPtr(const SharedPtr &o) noexcept : ctrl_(o.ctrl_)
+    {
+        if (ctrl_)
+            ctrl_->strong.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    SharedPtr(SharedPtr &&o) noexcept : ctrl_(std::exchange(o.ctrl_, nullptr)) {}
+
+    SharedPtr &operator=(SharedPtr o) noexcept // copy-and-swap handles self-assign
+    {
+        std::swap(ctrl_, o.ctrl_);
+        return *this;
+    }
+
+    void reset() noexcept { SharedPtr().swap(*this); }
+    void swap(SharedPtr &o) noexcept { std::swap(ctrl_, o.ctrl_); }
+
+    T *get() const noexcept { return ctrl_ ? ctrl_->ptr : nullptr; }
+    long use_count() const noexcept { return ctrl_ ? ctrl_->strong.load() : 0; }
 
     T &operator*() const noexcept { return *get(); }
     T *operator->() const noexcept { return get(); }
@@ -75,6 +85,18 @@ private:
     friend class WeakPtr<T>;
     explicit SharedPtr(detail::Ctrl<T> *c) noexcept : ctrl_(c) {} // adopts one strong ref
 
+    void release() noexcept
+    {
+        detail::Ctrl<T> *c = std::exchange(ctrl_, nullptr);
+        if (!c)
+            return;
+        if (c->strong.fetch_sub(1) == 1) { // we took it to zero
+            delete c->ptr;
+            c->ptr = nullptr;
+            if (c->weak.fetch_sub(1) == 1)
+                delete c;
+        }
+    }
 
     detail::Ctrl<T> *ctrl_ = nullptr;
 };
@@ -84,14 +106,45 @@ class WeakPtr {
 public:
     WeakPtr() noexcept = default;
 
-    // TODO: all of these. lock() must never increment a strong count of 0.
-    WeakPtr(const SharedPtr<T> &s) noexcept { (void)s; }
-    WeakPtr(const WeakPtr &o) noexcept { (void)o; }
-    WeakPtr &operator=(WeakPtr o) noexcept { (void)o; return *this; }
-    ~WeakPtr() {}
-    long use_count() const noexcept { return 0; }
-    bool expired() const noexcept { return true; }
-    SharedPtr<T> lock() const noexcept { return SharedPtr<T>(); }
+    WeakPtr(const SharedPtr<T> &s) noexcept : ctrl_(s.ctrl_)
+    {
+        if (ctrl_)
+            ctrl_->weak.fetch_add(1);
+    }
+
+    WeakPtr(const WeakPtr &o) noexcept : ctrl_(o.ctrl_)
+    {
+        if (ctrl_)
+            ctrl_->weak.fetch_add(1);
+    }
+
+    WeakPtr &operator=(WeakPtr o) noexcept
+    {
+        std::swap(ctrl_, o.ctrl_);
+        return *this;
+    }
+
+    ~WeakPtr()
+    {
+        if (ctrl_ && ctrl_->weak.fetch_sub(1) == 1)
+            delete ctrl_;
+    }
+
+    long use_count() const noexcept { return ctrl_ ? ctrl_->strong.load() : 0; }
+    bool expired() const noexcept { return use_count() == 0; }
+
+    SharedPtr<T> lock() const noexcept
+    {
+        if (!ctrl_)
+            return SharedPtr<T>();
+        long s = ctrl_->strong.load();
+        while (s != 0) {
+            // On failure, compare_exchange_weak reloads s with the current value.
+            if (ctrl_->strong.compare_exchange_weak(s, s + 1))
+                return SharedPtr<T>(ctrl_);
+        }
+        return SharedPtr<T>();
+    }
 
 private:
     detail::Ctrl<T> *ctrl_ = nullptr;
