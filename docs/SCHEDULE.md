@@ -11,6 +11,8 @@ Read the lesson, do its warm-ups, *then* do that module's exercises. Around 10 f
 | 3 | [Lesson 04](lessons/04-os-internals.md) + Module 04 exercises | [Lesson 05](lessons/05-networking.md) §1–7 + ex01–ex03 | Lesson 05 §8–12 + ex04 (epoll) |
 | 4 | [Lesson 06](lessons/06-debugging.md) + debugging lab | [Lesson 07](lessons/07-capstone.md) + capstone | Mock interview: every lesson's interview questions, out loud |
 
+**Have several extra days?** Build [`projects/telemetryd`](../projects/telemetryd/README.md) right after Module 03 + Lesson 05 §9–10. It turns queues, thread pools, epoll, sanitizers and benchmarking into one project you can talk about for an hour.
+
 Only have the weekend? Do Days 1–2 on Saturday and Sunday. For Days 3–4, read the lessons, do
 their warm-ups and interview questions, and leave the Module 04–07 exercises for weeknights.
 
