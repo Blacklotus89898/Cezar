@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // F5 with an exercise file open: builds it and runs its tests under gdb.
+      // Set breakpoints in your implementation file first.
+      "name": "gdb: this exercise's tests",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/${relativeFileDirname}/run_tests",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "build: this exercise (debug)",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "gdb: debugging lab program (pick from list)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/lab/${input:labProgram}",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "build: debugging lab"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "labProgram",
+      "type": "pickString",
+      "description": "Lab program",
+      "options": ["bug01_crash", "bug02_heap_overflow", "bug03_use_after_free", "bug04_leaks",
+                  "bug05_uninit", "bug06_data_race", "bug07_deadlock", "bug08_undefined_behavior",
+                  "perf09_cache"]
+    }
+  ]
+}

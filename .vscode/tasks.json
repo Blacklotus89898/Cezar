@@ -1,0 +1,44 @@
+{
+  // Open the repo in VS Code *through WSL* (WSL extension → "Connect to WSL", or run `code .`
+  // from the WSL shell). Then with any exercise file open: Ctrl+Shift+B runs its tests.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "test: this exercise",
+      "type": "shell",
+      "command": "make test EX=${fileDirnameBasename}",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "test: this exercise (ASan+UBSan)",
+      "type": "shell",
+      "command": "make MODE=asan test EX=${fileDirnameBasename}",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "test: this exercise (TSan)",
+      "type": "shell",
+      "command": "make MODE=tsan test EX=${fileDirnameBasename}",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "build: this exercise (debug)",
+      "type": "shell",
+      "command": "make build EX=${fileDirnameBasename}",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "scoreboard",
+      "type": "shell",
+      "command": "make test-all",
+      "problemMatcher": []
+    },
+    {
+      "label": "build: debugging lab",
+      "type": "shell",
+      "command": "make lab && make MODE=asan lab && make MODE=tsan lab",
+      "problemMatcher": "$gcc"
+    }
+  ]
+}
