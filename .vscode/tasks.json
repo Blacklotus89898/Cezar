@@ -29,6 +29,36 @@
       "problemMatcher": "$gcc"
     },
     {
+      "label": "tinyrouter: unit tests",
+      "type": "shell",
+      "command": "make -C projects/tinyrouter unit",
+      "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/projects/tinyrouter"] }
+    },
+    {
+      "label": "tinyrouter: unit tests (ASan)",
+      "type": "shell",
+      "command": "make -C projects/tinyrouter MODE=asan unit",
+      "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/projects/tinyrouter"] }
+    },
+    {
+      "label": "tinyrouter: integration tests",
+      "type": "shell",
+      "command": "make -C projects/tinyrouter integration",
+      "problemMatcher": []
+    },
+    {
+      "label": "tinyrouter: lab up",
+      "type": "shell",
+      "command": "make -C projects/tinyrouter lab-up",
+      "problemMatcher": []
+    },
+    {
+      "label": "tinyrouter: lab down",
+      "type": "shell",
+      "command": "make -C projects/tinyrouter lab-down",
+      "problemMatcher": []
+    },
+    {
       "label": "scoreboard",
       "type": "shell",
       "command": "make test-all",

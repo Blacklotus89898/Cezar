@@ -66,7 +66,7 @@ and you can explain every line to an interviewer. Commit after each exercise.
 | 06 | [Debugging lab](modules/06-debugging-lab) | segfault · heap overflow · use-after-free · leaks · uninit · data race · deadlock · UB · cache profiling |
 | 07 | [Capstone](modules/07-capstone) | multi-worker forwarding plane: RSS dispatch → SPSC rings → parse → LPM → TTL → per-core telemetry |
 
-Practice beyond the course: [LeetCode plan (★ core 60, with checkboxes)](docs/leetcode.md) · [Portfolio project: tinyrouter, a user-space IPv4 router on Linux](docs/project-tinyrouter.md)
+Practice beyond the course: [LeetCode plan (★ core 60, with checkboxes)](docs/leetcode.md) · [Portfolio project: tinyrouter, a user-space IPv4 router on Linux](docs/project-tinyrouter.md) → code in [`projects/tinyrouter/`](projects/tinyrouter/README.md)
 
 Interview notes, each with 60-second **Q:** answers linked to exercises:
 [C & C++](docs/interview-c-cpp.md) · [OS internals](docs/interview-os.md) · [Networking & routing protocols](docs/interview-networking.md)
