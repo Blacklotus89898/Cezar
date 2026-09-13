@@ -1,4 +1,22 @@
-# Weekend schedule
+# Schedule
+
+## Learn-first plan (recommended if you're rusty): 4 days
+
+Read the lesson, do its warm-ups, *then* do that module's exercises. Around 10 focused hours a day.
+
+| Day | Morning | Afternoon | Evening |
+|---|---|---|---|
+| 1 | [Lesson 01](lessons/01-c-memory.md) + warm-ups | Module 01 exercises | [Lesson 02](lessons/02-cpp-core.md) §1–5 + W1/W2 |
+| 2 | Lesson 02 §6–12 + Module 02 exercises | [Lesson 03](lessons/03-concurrency.md) + warm-ups | Module 03 exercises |
+| 3 | [Lesson 04](lessons/04-os-internals.md) + Module 04 exercises | [Lesson 05](lessons/05-networking.md) §1–7 + ex01–ex03 | Lesson 05 §8–12 + ex04 (epoll) |
+| 4 | [Lesson 06](lessons/06-debugging.md) + debugging lab | [Lesson 07](lessons/07-capstone.md) + capstone | Mock interview: every lesson's interview questions, out loud |
+
+Only have the weekend? Do Days 1–2 on Saturday and Sunday. For Days 3–4, read the lessons, do
+their warm-ups and interview questions, and leave the Module 04–07 exercises for weeknights.
+
+---
+
+# Weekend schedule (if your C/C++ is already fresh)
 
 Paced for a **rusty / school-level** C/C++ baseline. Around 10 focused hours a day.
 Honest framing: a weekend builds working fluency and interview talking points. Mastery
