@@ -50,6 +50,6 @@ it uses threads), and you can explain every line to an interviewer.
 | 02 | Modern C++ | UniquePtr · Vector (rule of 5) · SharedPtr/WeakPtr | ready |
 | 03 | Concurrency | bounded MPMC queue · thread pool · lock-free SPSC ring · pthreads/C11 atomics | ready |
 | 04 | OS internals | virtual memory & page faults · fork/exec/pipes/shm · signals & scheduling | ready |
-| 05 | Networking | packet parsing & checksums · LPM routing table · L2 MAC learning · epoll server | in progress |
-| 06 | Debugging lab | gdb / valgrind / ASan / TSan on deliberately broken programs | in progress |
-| 07 | Capstone | multi-threaded packet forwarding pipeline with telemetry | pending |
+| 05 | Networking | packet parsing & checksums · LPM routing table · L2 MAC learning · epoll server | ready |
+| 06 | Debugging lab | gdb / valgrind / ASan / TSan on deliberately broken programs | ready |
+| 07 | Capstone | multi-threaded packet forwarding pipeline with telemetry | in progress |
