@@ -1,0 +1,29 @@
+# CI: on `main` (your work) every exercise must at least COMPILE; the scoreboard is
+# informational. On `solutions`, every exercise must pass under debug, ASan and TSan.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-grade:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, asan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y build-essential gdb valgrind
+      - name: Compile everything
+        run: make -j"$(nproc)" MODE=${{ matrix.mode }} build-all lab
+      - name: Scoreboard
+        run: python3 scripts/grade.py --mode ${{ matrix.mode }} --junit report-${{ matrix.mode }}.xml -v
+        continue-on-error: ${{ github.ref_name != 'solutions' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-${{ matrix.mode }}
+          path: report-${{ matrix.mode }}.xml
