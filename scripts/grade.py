@@ -21,7 +21,7 @@ RESULT_RE = re.compile(r'^(\d+)/(\d+) tests passed', re.M)
 CASE_RE = re.compile(r'^\[ (OK|FAIL) +\] (\S+)', re.M)
 
 # ThreadSanitizer only makes sense where there are threads.
-TSAN_MODULES = ('03-concurrency', '07-capstone', '02-cpp-core/ex03_shared_ptr')
+TSAN_MODULES = ('03-concurrency', '07-capstone', '02-cpp-core/ex03_shared_ptr', '05-networking/ex04_epoll_server')
 
 
 def exercises():
