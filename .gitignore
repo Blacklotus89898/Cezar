@@ -1,0 +1,8 @@
+build/
+*.o
+*.d
+core
+core.*
+vgcore.*
+__pycache__/
+report.xml
