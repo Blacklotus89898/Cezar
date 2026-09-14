@@ -2,6 +2,9 @@
 
 These lessons teach the material **before** you touch the exercises. Each module has one lesson.
 
+> **Want C++ in depth (a month or more)?** Follow the [C++ mastery track](../cpp/README.md). It
+> interleaves Lessons 02 and 03 with six more C++ lessons (C1–C6) and `modules/08-cpp-mastery`.
+
 | Lesson | Before exercises in | Time to absorb |
 |---|---|---|
 | [01 C foundations & memory](01-c-memory.md) | `modules/01-c-memory` | 3–4 h |

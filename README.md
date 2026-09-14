@@ -4,7 +4,8 @@ Weekend prep for **Cisco: Software Developer, Embedded Systems II**: C/C++ syste
 programming, concurrency, memory, OS internals, networking, and Linux debugging
 (GDB, Valgrind, sanitizers).
 
-**19 exercises + a 9-program debugging lab + a capstone**, 146 tests, interview notes.
+**27 exercises + a 9-program debugging lab + a capstone**, 264 tests, interview notes, and a
+[**C++ mastery track**](docs/cpp/README.md) that takes rusty C++ to interview depth over 5+ weeks.
 
 Each exercise is a header with a documented API (the header comment *is* the lesson),
 an implementation file full of `TODO`s, and a test file. You make the tests pass.
@@ -65,6 +66,7 @@ and you can explain every line to an interviewer. Commit after each exercise.
 | 05 | [Networking](modules/05-networking) | Ethernet/VLAN/IPv4/TCP/UDP parser + checksums (fuzzed) · LPM routing trie · L2 learning switch · edge-triggered epoll server |
 | 06 | [Debugging lab](modules/06-debugging-lab) | segfault · heap overflow · use-after-free · leaks · uninit · data race · deadlock · UB · cache profiling |
 | 07 | [Capstone](modules/07-capstone) | multi-worker forwarding plane: RSS dispatch → SPSC rings → parse → LPM → TTL → per-core telemetry |
+| 08 | [C++ mastery](modules/08-cpp-mastery) ([lessons](docs/cpp/README.md)) | text & parsing fundamentals · Rational value type · SSO string · LRU cache (STL) · type traits & SFINAE · Optional (placement new) · Function (type erasure) · flat hash map (open addressing) |
 
 Practice beyond the course: [LeetCode plan (★ core 60, with checkboxes)](docs/leetcode.md) · [Portfolio project: tinyrouter, a user-space IPv4 router on Linux](docs/project-tinyrouter.md) → code in [`projects/tinyrouter/`](projects/tinyrouter/README.md) · [Prep project: telemetryd, a multithreaded C++ telemetry server (CMake, thread pool, epoll, benchmarks)](projects/telemetryd/README.md)
 

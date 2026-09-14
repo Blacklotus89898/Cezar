@@ -1,5 +1,9 @@
 # Schedule
 
+> **A month or more, and want C++ to interview depth?** Use the 5-week plan in the
+> [C++ mastery track](cpp/README.md#a-month-plus-schedule-about-23-focused-hours-on-weekdays-more-at-weekends),
+> then come back to Lessons 04–07 below.
+
 ## Learn-first plan (recommended if you're rusty): 4 days
 
 Read the lesson, do its warm-ups, *then* do that module's exercises. Around 10 focused hours a day.
