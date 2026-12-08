@@ -1,6 +1,10 @@
 # Embedded Systems C/C++ Crash Course
 
-Weekend prep for **Cisco: Software Developer, Embedded Systems II**: C/C++ systems
+[![CI](https://github.com/Blacklotus89898/Cezar/actions/workflows/ci.yml/badge.svg)](https://github.com/Blacklotus89898/Cezar/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/Blacklotus89898/Cezar)](https://github.com/Blacklotus89898/Cezar/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Interview prep for **embedded systems software roles**: C/C++ systems
 programming, concurrency, memory, OS internals, networking, and Linux debugging
 (GDB, Valgrind, sanitizers).
 
@@ -23,18 +27,18 @@ git diff main solutions -- modules/01-c-memory/ex03_ringbuf
 
 Everything builds and runs **inside WSL Ubuntu 22.04**. The course uses Linux APIs (epoll,
 fork, mmap, signalfd), and Valgrind doesn't exist on Windows. gcc 11, gdb 12 and
-valgrind 3.18 are already installed on this machine.
+valgrind 3.18 (or newer) are all you need.
 
 ```bash
 wsl -d Ubuntu-22.04
-cd /mnt/c/Users/songy/Cezar
+cd /mnt/c/path/to/Cezar      # wherever you cloned it
 make list
 make test EX=ex01_bits      # 0/7 passing: your move
 ```
 
 **VS Code:** install the recommended extensions (WSL, C/C++). Then open the folder
 *through WSL*: in the WSL shell run `code .`, or in VS Code run
-"WSL: Connect to WSL" and open `/mnt/c/Users/songy/Cezar`. With an exercise file open:
+"WSL: Connect to WSL" and open the clone. With an exercise file open:
 - **Ctrl+Shift+B** runs that exercise's tests
 - **Terminal → Run Task** runs the ASan / TSan variants, the scoreboard, and the lab builds
 - **F5** debugs that exercise's tests in gdb, with breakpoints in your code
@@ -73,7 +77,7 @@ Practice beyond the course: [LeetCode plan (★ core 60, with checkboxes)](docs/
 Interview notes, each with 60-second **Q:** answers linked to exercises:
 [C & C++](docs/interview-c-cpp.md) · [OS internals](docs/interview-os.md) · [Networking & routing protocols](docs/interview-networking.md)
 
-## Job description → where it's practiced
+## Skills → where it's practiced
 
 | JD requirement | Practiced in |
 |---|---|
@@ -95,3 +99,7 @@ WSL2's kernel ships without headers, so **kernel modules** and **DPDK/XDP on a r
 aren't practical here. The capstone reproduces the DPDK design in user space instead.
 For kernel-module practice use a regular Ubuntu VM (see the end of SCHEDULE.md). `perf`
 isn't packaged for the WSL kernel either; use valgrind's callgrind/cachegrind (module 06).
+
+## License
+
+[MIT](LICENSE)
