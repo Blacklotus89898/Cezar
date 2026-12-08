@@ -31,7 +31,7 @@ Full plan with demos for each milestone: [docs/ROADMAP.md](docs/ROADMAP.md).
 ## Quick start (WSL Ubuntu, as root)
 
 ```bash
-cd /mnt/c/Users/songy/Cezar/projects/tinyrouter
+cd /mnt/c/path/to/Cezar/projects/tinyrouter
 make unit                       # C unit tests for the decoder (fails until M1 is done)
 make integration                # builds the namespaces and tests the real binary
 make lab-up                     # play by hand:
