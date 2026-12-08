@@ -3,7 +3,7 @@
 **Prepares you for:** `modules/05-networking` (packet → lpm → l2_switch → epoll_server)
 **JD lines:** *"enterprise/SP networking protocols (L2/L3, TCP/IP, routing)"*, plus preferred: *"BGP, IS-IS, Segment Routing, MPLS, EVPN … DPDK, XDP"*
 
-This is the heart of a Cisco embedded role. You'll be expected to read a packet in hex, know
+This is the heart of a networking-focused embedded role. You'll be expected to read a packet in hex, know
 header fields and their purpose, explain how a switch and a router make forwarding decisions,
 write robust parsing code, and explain event-driven servers.
 

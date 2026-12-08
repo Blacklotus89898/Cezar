@@ -45,7 +45,7 @@ analysis).
 ## Build and run (WSL Ubuntu: cmake 3.22, gcc 11)
 
 ```bash
-cd /mnt/c/Users/songy/Cezar/projects/telemetryd
+cd /mnt/c/path/to/Cezar/projects/telemetryd
 cmake --preset debug && cmake --build --preset debug -j
 ctest --preset debug                       # unit + in-process server tests
 

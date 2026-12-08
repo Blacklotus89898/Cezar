@@ -88,7 +88,7 @@ one long weekend, then a milestone or two per week.
 - Add **BFD-lite** hellos (every 50 ms, 3 missed = down) for fast failure detection.
 - **Demo:** the same link-failure test, with sub-second reconvergence. `trctl show ospf database`.
 
-**Option C: interoperate with real software (the most Cisco-relevant).** Run **FRR** (`apt install frr`) in another namespace. Implement the BGP session state machine (OPEN, KEEPALIVE, NOTIFICATION, UPDATE parsing for IPv4 unicast NLRI) and learn routes from FRR's `bgpd`. Doing this against a real implementation is great interview material.
+**Option C: interoperate with real software (the most industry-relevant).** Run **FRR** (`apt install frr`) in another namespace. Implement the BGP session state machine (OPEN, KEEPALIVE, NOTIFICATION, UPDATE parsing for IPv4 unicast NLRI) and learn routes from FRR's `bgpd`. Doing this against a real implementation is great interview material.
 
 ### M8: Telemetry · 1 day
 - Expose `/metrics` over HTTP/1.1 from the epoll loop (Prometheus text format: per-interface rx/tx/drops, per-reason drops, route count, SPF runs, convergence times). Or stream JSON counters every second over TCP to subscribers (a model-driven-telemetry flavour).
